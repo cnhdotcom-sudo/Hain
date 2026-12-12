@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Phone Shop POS - ဖုန်းဆိုင် အရောင်း/အဝယ် စာရင်းစနစ်</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg:#f1f5f9; --surface:#fff; --sidebar:#0f172a; --sidebar-hover:#1e293b;
+      --primary:#2563eb; --primary-hover:#1d4ed8; --success:#059669; --success-bg:#d1fae5;
+      --warning:#d97706; --warning-bg:#fef3c7; --danger:#dc2626; --danger-bg:#fee2e2;
+      --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --radius:10px;
+      --shadow:0 1px 3px rgba(0,0,0,0.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Pyidaungsu","Padauk","Noto Sans Myanmar",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:14px}
+    .app-container{display:flex;min-height:100vh}
+    .sidebar{width:240px;background:var(--sidebar);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:50;transition:transform .25s}
+    .sidebar-header{padding:18px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .sidebar-header h1{font-size:17px;font-weight:700}
+    .sidebar-header p{font-size:12px;color:#94a3b8;margin-top:3px}
+    .nav-list{list-style:none;padding:10px;flex:1;overflow-y:auto}
+    .nav-btn{width:100%;background:transparent;border:none;color:#cbd5e1;padding:11px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:13.5px;font-family:inherit;text-align:left;margin-bottom:4px}
+    .nav-btn:hover{background:var(--sidebar-hover);color:#fff}
+    .nav-btn.active{background:var(--primary);color:#fff;font-weight:600}
+    .sidebar-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#94a3b8}
+    .main-wrapper{flex:1;margin-left:240px;display:flex;flex-direction:column;min-width:0}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:40}
+    .topbar-left{display:flex;align-items:center;gap:10px}
+    .menu-toggle{display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:18px;cursor:pointer}
+    .page-title{font-size:17px;font-weight:700}
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .main-content{padding:18px;flex:1}
+    .tab-section{display:none}
+    .tab-section.active{display:block}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+    .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px}
+    .card-title{font-size:15.5px;font-weight:700}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 13px;border-radius:8px;border:1px solid transparent;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:var(--primary-hover)}
+    .btn-success{background:var(--success);color:#fff}
+    .btn-danger{background:var(--danger);color:#fff}
+    .btn-warning{background:var(--warning);color:#fff}
+    .btn-outline{background:#fff;border-color:var(--border);color:var(--text)}
+    .btn-outline:hover{background:var(--bg)}
+    .btn-sm{padding:5px 9px;font-size:12px}
+    .input-row{display:flex;gap:8px;align-items:center}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+    .form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+    .form-group label{font-size:12.5px;font-weight:600;color:#334155}
+    input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13.5px;background:#fff;color:var(--text)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+    .badge-blue{background:#dbeafe;color:#1e40af}
+    .badge-green{background:var(--success-bg);color:#065f46}
+    .badge-red{background:var(--danger-bg);color:#991b1b}
+    .badge-gray{background:#e2e8f0;color:#334155}
+    .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+    table{width:100%;border-collapse:collapse;min-width:600px}
+    th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+    th{background:#f8fafc;font-weight:700;color:#475569;white-space:nowrap}
+    tr:last-child td{border-bottom:none}
+    .text-right{text-align:right}
+    .text-center{text-align:center}
+    .text-muted{color:var(--muted);font-size:12px}
+    .font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+    .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+    .kpi-label{font-size:12.5px;color:var(--muted);font-weight:600}
+    .kpi-value{font-size:21px;font-weight:800;margin-top:4px}
+    .kpi-sub{font-size:12px;margin-top:3px;color:var(--muted)}
+    .pos-layout{display:grid;grid-template-columns:1fr 395px;gap:16px;align-items:start}
+    .category-pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+    .pill-btn{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:12.5px;font-family:inherit;font-weight:600;color:#475569}
+    .pill-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+    .product-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:border-color .15s}
+    .product-card:hover{border-color:var(--primary)}
+    .product-card.out-of-stock{opacity:.5;cursor:not-allowed}
+    .product-name{font-weight:700;font-size:13.5px;line-height:1.35}
+    .product-price{font-weight:800;color:var(--primary);font-size:14px}
+    .cart-panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;position:sticky;top:72px}
+    .cart-items{max-height:300px;overflow-y:auto;margin:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .cart-item{padding:9px 0;border-bottom:1px dashed var(--border);display:flex;flex-direction:column;gap:6px}
+    .cart-item:last-child{border-bottom:none}
+    .cart-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+    .cart-item-controls{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .summary-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px}
+    .summary-total{font-size:17px;font-weight:800;color:var(--primary);border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+    .chart-box{display:flex;align-items:flex-end;gap:5px;height:170px;padding:12px 6px 4px;border-bottom:1px solid var(--border);overflow-x:auto}
+    .chart-col{flex:1;min-width:22px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+    .chart-bar{width:100%;max-width:24px;background:var(--primary);border-radius:4px 4px 0 0;min-height:2px}
+    .chart-label{font-size:10px;color:var(--muted);margin-top:4px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:100}
+    .modal-backdrop.open{display:flex}
+    .modal{background:#fff;border-radius:12px;width:100%;max-width:600px;max-height:92vh;display:flex;flex-direction:column}
+    .modal-header{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .modal-body{padding:15px 16px;overflow-y:auto}
+    .modal-footer{padding:11px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .imei-select-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+    .imei-row{border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+    .imei-row:hover{background:#f8fafc;border-color:var(--primary)}
+    .scanner-box{width:100%;min-height:240px;background:#0f172a;border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;color:#cbd5e1}
+    .scanner-box video{width:100%;height:auto;max-height:340px;object-fit:cover;display:block}
+    .scanner-guide{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+    .scanner-guide-frame{width:80%;max-width:290px;height:110px;border:2px solid #22c55e;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45}
+    .toast{position:fixed;bottom:18px;right:18px;background:#0f172a;color:#fff;padding:10px 15px;border-radius:8px;font-size:13px;font-weight:600;z-index:200;display:none}
+    #printArea{display:none}
+    @media print{
+      body *{visibility:hidden}
+      #printArea,#printArea *{visibility:visible}
+      #printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:14px;background:#fff;color:#000}
+    }
+    @media (max-width:960px){
+      .pos-layout{grid-template-columns:1fr}
+      .cart-panel{position:static}
+    }
+    @media (max-width:768px){
+      .sidebar{transform:translateX(-100%)}
+      .sidebar.open{transform:translateX(0)}
+      .sidebar-overlay.open{display:block}
+      .main-wrapper{margin-left:0}
+      .menu-toggle{display:inline-flex}
+      .main-content{padding:12px}
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1>📱 Phone Shop POS</h1>
+      <p id="sidebarShopName">My Mobile Store</p>
+    </div>
+    <ul class="nav-list">
+      <li><button class="nav-btn active" data-tab="pos" onclick="switchTab('pos')">🛒 အရောင်းကောင်တာ (POS)</button></li>
+      <li><button class="nav-btn" data-tab="purchases" onclick="switchTab('purchases')">📦 ဖုန်းအဝယ်စာရင်း</button></li>
+      <li><button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')">📊 လက်ကျန် & IMEI စာရင်း</button></li>
+      <li><button class="nav-btn" data-tab="sales" onclick="switchTab('sales')">🧾 ဖုန်းအရောင်းစာရင်း</button></li>
+      <li><button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">📈 လအလိုက် အရောင်း/အမြတ်</button></li>
+      <li><button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ အမျိုးအစား & Backup</button></li>
+    </ul>
+    <div class="sidebar-footer">POS v1.2 • Camera IMEI Scan</div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)">☰</button>
+        <div class="page-title" id="pageTitle">အရောင်းကောင်တာ (POS)</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="switchTab('purchases')">+ အဝယ်ထည့်မည်</button>
+        <button class="btn btn-primary btn-sm" onclick="exportBackup()">💾 Backup သိမ်းရန်</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. POS -->
+      <section id="tab-pos" class="tab-section active">
+        <div class="pos-layout">
+          <div class="card">
+            <div class="input-row">
+              <input type="text" id="posSearch" placeholder="🔍 ဖုန်း Model (သို့) IMEI Scan/ရိုက်ထည့်ပါ..." oninput="renderPosProducts()" onkeydown="handlePosSearchKey(event)">
+              <button class="btn btn-primary" type="button" onclick="openScannerModal('pos')">📷 Scan</button>
+            </div>
+            <div class="category-pills" id="posCategoryPills"></div>
+            <div class="product-grid" id="posProductGrid"></div>
+          </div>
+
+          <div class="cart-panel">
+            <div class="card-header" style="margin-bottom:8px">
+              <div class="card-title">🧾 အရောင်းဘောက်ချာ</div>
+              <button class="btn btn-outline btn-sm" onclick="clearCart()">ရှင်းလင်းမည်</button>
+            </div>
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px">
+              <div class="form-group" style="margin-bottom:6px"><label>ဝယ်သူအမည်</label><input type="text" id="cartCustomerName" placeholder="Walk-in Customer"></div>
+              <div class="form-group" style="margin-bottom:6px"><label>ဖုန်းနံပါတ်</label><input type="text" id="cartCustomerPhone" placeholder="09-xxxxxxx"></div>
+            </div>
+            <div class="cart-items" id="cartItemsContainer"><div class="text-muted text-center" style="padding:24px 0">ပစ္စည်း မရွေးရသေးပါ</div></div>
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+              <div class="form-group" style="margin-bottom:6px">
+                <label>ငွေပေးချေမှု</label>
+                <select id="cartPayment"><option value="Cash">ငွေသား (Cash)</option><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="Bank Transfer">Bank Transfer</option></select>
+              </div>
+              <div class="form-group" style="margin-bottom:6px"><label>လျှော့ဈေး (Discount)</label><input type="number" id="cartDiscount" value="0" min="0" oninput="renderCart()"></div>
+            </div>
+            <div class="form-group"><label>မှတ်ချက် / Warranty</label><input type="text" id="cartNote" placeholder="ဥပမာ - 1 Year Warranty"></div>
+            <div class="summary-row"><span>စုစုပေါင်း ကျသင့်ငွေ</span><strong id="cartSubtotal">0 Ks</strong></div>
+            <div class="summary-row"><span>လျှော့ဈေး</span><span id="cartDiscountDisplay">0 Ks</span></div>
+            <div class="summary-row summary-total"><span>ပေးချေရမည့်ငွေ</span><span id="cartTotal">0 Ks</span></div>
+            <div class="summary-row text-muted"><span>ခန့်မှန်း အမြတ်ငွေ</span><span id="cartEstProfit" style="color:var(--success);font-weight:700">0 Ks</span></div>
+            <button class="btn btn-success" style="width:100%;padding:11px;font-size:14.5px;margin-top:6px" onclick="checkoutSale()">✅ အရောင်းစာရင်းသွင်းမည်</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PURCHASES -->
+      <section id="tab-purchases" class="tab-section">
+        <div class="card">
+          <div class="card-header"><div class="card-title">➕ ဖုန်း / ပစ္စည်း အဝယ်စာရင်း ထည့်သွင်းရန်</div></div>
+          <form id="purchaseForm" onsubmit="submitPurchase(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>အဝယ်နေ့စွဲ</label><input type="date" id="purDate" required></div>
+              <div class="form-group"><label>ပစ္စည်း ရွေးချယ်ရန်</label><select id="purProductSelect" onchange="onPurProductChange()"><option value="__NEW__">+ ပစ္စည်း / Model အသစ်ထည့်မည်</option></select></div>
+              <div class="form-group"><label>ရောင်းချသူ / ဆိုင် (Supplier)</label><input type="text" id="purSupplier" placeholder="Distributor / Trade-in"></div>
+            </div>
+            <div id="newProductFields" style="background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:8px;margin-bottom:12px">
+              <div class="form-grid">
+                <div class="form-group" style="margin-bottom:0"><label>Model အမည် *</label><input type="text" id="purNewName" placeholder="ဥပမာ - iPhone 15 Pro Max"></div>
+                <div class="form-group" style="margin-bottom:0"><label>Spec / အရောင်</label><input type="text" id="purNewSpec" placeholder="ဥပမာ - 256GB / Black"></div>
+                <div class="form-group" style="margin-bottom:0"><label>အမျိုးအစား (Category) *</label><select id="purNewCategory"></select></div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label>IMEI စနစ်သုံးမလား?</label>
+                  <select id="purTrackImei" onchange="togglePurImeiMode()">
+                    <option value="true">ဟုတ်ကဲ့ (ဖုန်း - IMEI မှတ်မည်)</option>
+                    <option value="false">မဟုတ်ပါ (အပိုပစ္စည်း - အရေအတွက်ဖြင့်)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label>တစ်ခု အဝယ်ဈေး (အရင်း Ks) *</label><input type="number" id="purUnitCost" min="0" required oninput="updatePurTotal()"></div>
+              <div class="form-group"><label>သတ်မှတ် ရောင်းဈေး (Ks) *</label><input type="number" id="purUnitSell" min="0" required></div>
+              <div class="form-group" id="purQtyGroup" style="display:none"><label>အရေအတွက် *</label><input type="number" id="purQty" min="1" value="1" oninput="updatePurTotal()"></div>
+              <div class="form-group"><label>မှတ်ချက်</label><input type="text" id="purNote" placeholder="Condition / Warranty"></div>
+            </div>
+            <div class="form-group" id="purImeiGroup">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+                <label style="margin:0">IMEI နံပါတ်များ (တစ်လိုင်းလျှင် IMEI ၁ ခု သို့မဟုတ် ',' ခြား၍ ထည့်ပါ) *</label>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openScannerModal('purchase')">📷 ဖုန်းကင်မရာဖြင့် Scan ဖတ်ထည့်ရန်</button>
+              </div>
+              <textarea id="purImeis" rows="3" placeholder="354829104829101&#10;354829104829102" oninput="updatePurTotal()"></textarea>
+              <div class="text-muted" id="purImeiCounter">IMEI အရေအတွက် - 0 လုံး</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <strong id="purTotalDisplay" style="font-size:15px;color:var(--primary)">စုစုပေါင်း အဝယ်တန်ဖိုး: 0 Ks</strong>
+              <button type="submit" class="btn btn-primary">📦 အဝယ်စာရင်း သိမ်းမည်</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 ဖုန်းအဝယ်စာရင်း မှတ်တမ်း</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="month" id="purFilterMonth" style="width:auto" onchange="renderPurchases()">
+              <input type="text" id="purSearch" placeholder="Model / IMEI / Supplier ရှာရန်..." style="width:210px" oninput="renderPurchases()">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>နေ့စွဲ</th><th>ပစ္စည်း & အမျိုးအစား</th><th>IMEI များ</th><th>Supplier</th><th class="text-center">အရေအတွက်</th><th class="text-right">တစ်ခုအရင်း</th><th class="text-right">စုစုပေါင်း</th><th class="text-center">လုပ်ဆောင်ချက်</th></tr></thead>
+              <tbody id="purchaseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INVENTORY -->
+      <section id="tab-inventory" class="tab-section">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">လက်ကျန် ဖုန်းအလုံးရေ (IMEI)</div><div class="kpi-value" id="invPhoneCount">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">လက်ကျန် အပိုပစ္စည်း အရေအတွက်</div><div class="kpi-value" id="invAccCount">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">လက်ကျန်ပစ္စည်း အရင်းတန်ဖိုးစုစုပေါင်း</div><div class="kpi-value" id="invCapitalValue" style="color:var(--primary)">0 Ks</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 လက်ကျန်ပစ္စည်း နှင့် IMEI စာရင်း</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <select id="invCategoryFilter" style="width:auto" onchange="renderInventory()"><option value="">အမျိုးအစား အားလုံး</option></select>
+              <input type="text" id="invSearch" placeholder="Model / IMEI ရှာရန်..." style="width:190px" oninput="renderInventory()">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openScannerModal('inventory')">📷 Scan</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model / ပစ္စည်း</th><th>အမျိုးအစား</th><th>စနစ်</th><th class="text-center">လက်ကျန်</th><th class="text-right">ပုံမှန် ရောင်းဈေး</th><th class="text-right">လက်ကျန် အရင်းတန်ဖိုး</th><th class="text-center">IMEI / စီမံရန်</th></tr></thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SALES HISTORY -->
+      <section id="tab-sales" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧾 ဖုန်းအရောင်းစာရင်း မှတ်တမ်း</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="month" id="salesFilterMonth" style="width:auto" onchange="renderSalesHistory()">
+              <input type="text" id="salesSearch" placeholder="ဘောက်ချာ / ဝယ်သူ / IMEI ရှာရန်..." style="width:230px" oninput="renderSalesHistory()">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ဘောက်ချာ & နေ့စွဲ</th><th>ဝယ်သူ / ငွေပေးချေမှု</th><th>ရောင်းချသည့် ပစ္စည်း & IMEI</th><th class="text-right">စုစုပေါင်း</th><th class="text-right">အမြတ်ငွေ</th><th class="text-center">လုပ်ဆောင်ချက်</th></tr></thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MONTHLY REPORTS -->
+      <section id="tab-reports" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 လအလိုက် အရောင်း နှင့် အမြတ်အစွန်း စာရင်းချုပ်</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <label style="font-weight:600;font-size:13px">လ ရွေးချယ်ရန်:</label>
+              <input type="month" id="reportMonth" style="width:auto" onchange="renderMonthlyReport()">
+              <button class="btn btn-outline btn-sm" onclick="exportMonthlyCsv()">📥 Excel (CSV) ထုတ်မည်</button>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">လအလိုက် စုစုပေါင်း ရောင်းရငွေ</div><div class="kpi-value" id="repRevenue" style="color:var(--primary)">0 Ks</div><div class="kpi-sub" id="repBillCount">ဘောက်ချာ 0 စောင်</div></div>
+            <div class="kpi-card"><div class="kpi-label">လအလိုက် အသားတင် အမြတ်အစွန်း</div><div class="kpi-value" id="repProfit" style="color:var(--success)">0 Ks</div><div class="kpi-sub" id="repMargin">Profit Margin: 0%</div></div>
+            <div class="kpi-card"><div class="kpi-label">လအလိုက် ပစ္စည်းအဝယ် စုစုပေါင်း</div><div class="kpi-value" id="repPurchases">0 Ks</div><div class="kpi-sub" id="repPurchaseQty">ဝယ်ယူမှု 0 ခု</div></div>
+            <div class="kpi-card"><div class="kpi-label">ရောင်းချရသည့် အရေအတွက်</div><div class="kpi-value" id="repSoldUnits">0</div><div class="kpi-sub" id="repSoldDetail">ဖုန်း 0 လုံး | အပိုပစ္စည်း 0 ခု</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 နေ့အလိုက် အရောင်းဂရပ်</div></div>
+          <div class="chart-box" id="dailySalesChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🏷️ အမျိုးအစား (Category) အလိုက် အရောင်းနှင့် အမြတ်</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>အမျိုးအစား</th><th class="text-center">ရောင်းရ အရေအတွက်</th><th class="text-right">ရောင်းရငွေ</th><th class="text-right">အရင်းတန်ဖိုး</th><th class="text-right">အမြတ်ငွေ</th></tr></thead>
+              <tbody id="repCategoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS -->
+      <section id="tab-settings" class="tab-section">
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏷️ အမျိုးအစား (Categories) စီမံခန့်ခွဲရန်</div></div>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <input type="text" id="newCatName" placeholder="အမျိုးအစား အမည်သစ် (ဥပမာ - Realme)">
+              <button class="btn btn-primary" onclick="addCategory()">+ ထည့်မည်</button>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:100%">
+                <thead><tr><th>အမျိုးအစား အမည်</th><th class="text-right">လုပ်ဆောင်ချက်</th></tr></thead>
+                <tbody id="categoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏪 ဆိုင်အချက်အလက် (ဘောက်ချာတွင် ဖော်ပြရန်)</div></div>
+            <div class="form-group"><label>ဆိုင်အမည်</label><input type="text" id="setShopName"></div>
+            <div class="form-group"><label>ဖုန်းနံပါတ်</label><input type="text" id="setShopPhone"></div>
+            <div class="form-group"><label>လိပ်စာ</label><input type="text" id="setShopAddress"></div>
+            <div class="form-group"><label>ဘောက်ချာ အောက်ခြေစာသား</label><input type="text" id="setShopFooter"></div>
+            <button class="btn btn-primary" onclick="saveShopInfo()">💾 ဆိုင်အချက်အလက် သိမ်းမည်</button>
+            <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+            <div class="card-title" style="margin-bottom:6px">🔄 Backup & Restore</div>
+            <p class="text-muted" style="margin-bottom:10px">ကွန်ပျူတာနှင့် ဖုန်းအကြား စာရင်းပြောင်းသုံးလိုပါက Backup (.json) ထုတ်ပြီး Restore ပြန်သွင်းနိုင်ပါသည်။</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-success" onclick="exportBackup()">📤 Backup ထုတ်မည် (.json)</button>
+              <label class="btn btn-outline" style="cursor:pointer">📥 Backup ပြန်သွင်းမည်<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label>
+            </div>
+            <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" onclick="loadSampleData()">🧪 နမူနာဒေတာ ထည့်စမ်းမည်</button>
+              <button class="btn btn-danger btn-sm" onclick="resetAllData()">⚠️ ဒေတာအားလုံး ဖျက်မည်</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Camera Barcode Scanner Modal -->
+<div class="modal-backdrop" id="scannerModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <strong id="scannerTitle">📷 IMEI Barcode Scan ဖတ်ရန်</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeScannerModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="scanner-box" id="scannerBox">
+        <div id="scannerReader" style="width:100%"></div>
+      </div>
+      <div id="scannerStatus" class="text-muted" style="margin-top:10px;font-size:12.5px">
+        ကင်မရာ ဖွင့်နေပါသည်... ဖုန်းဘူးခွံပေါ်ရှိ IMEI Barcode ကို ဘောင်အလယ်တည့်တည့်တွင် ချိန်ပါ။
+      </div>
+      <div id="scannerContinuousWrap" style="display:none;margin-top:10px;background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="scanContinuous" checked style="width:auto">
+          ဖုန်းအများကြီးကို ဆက်တိုက် Scan ဖတ်မည် (Continuous Scan)
+        </label>
+        <div id="scanLastAdded" class="text-muted" style="margin-top:4px"></div>
+      </div>
+      <div id="scannerFileTemp" style="display:none"></div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <label class="btn btn-outline btn-sm" style="cursor:pointer">
+        📸 ဓာတ်ပုံရိုက် Scan ဖတ်မည်
+        <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanFromImageFile(event)">
+      </label>
+      <button class="btn btn-danger btn-sm" onclick="closeScannerModal()">ပြီးပါပြီ (ပိတ်မည်)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Other Modals -->
+<div class="modal-backdrop" id="imeiPickModal">
+  <div class="modal">
+    <div class="modal-header"><strong id="imeiPickTitle">IMEI နံပါတ် ရွေးချယ်ပါ</strong><button class="btn btn-outline btn-sm" onclick="closeModal('imeiPickModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="imeiPickSearch" placeholder="🔍 IMEI ရှာရန်..." style="margin-bottom:10px" oninput="renderImeiPickList()">
+      <div class="imei-select-list" id="imeiPickList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="invImeiModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header"><strong id="invImeiModalTitle">လက်ကျန် IMEI စာရင်း</strong><button class="btn btn-outline btn-sm" onclick="closeModal('invImeiModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="table-wrap">
+        <table style="min-width:100%">
+          <thead><tr><th>IMEI နံပါတ်</th><th>ဝင်သည့်နေ့</th><th class="text-right">အရင်းဈေး</th><th class="text-right">ရောင်းဈေး (ပြင်နိုင်)</th><th class="text-center">အခြေအနေ</th></tr></thead>
+          <tbody id="invImeiModalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header"><strong>🧾 အရောင်းဘောက်ချာ</strong><button class="btn btn-outline btn-sm" onclick="closeModal('receiptModal')">✕</button></div>
+    <div class="modal-body" id="receiptPreviewBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('receiptModal')">ပိတ်မည်</button>
+      <button class="btn btn-primary" onclick="printCurrentReceipt()">🖨️ Print ထုတ်မည်</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_KEY = "phone_shop_pos_db_v1";
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function monthStr(){return todayStr().slice(0,7);}
+function defaultDB(){
+  return {
+    shopInfo:{name:"My Mobile Store",phone:"09-123456789",address:"ရန်ကုန်မြို့",receiptFooter:"ဝယ်ယူအားပေးမှုအတွက် အထူးကျေးဇူးတင်ပါသည်။"},
+    categories:[
+      {id:"cat_apple",name:"Apple (iPhone)"},
+      {id:"cat_samsung",name:"Samsung"},
+      {id:"cat_xiaomi",name:"Xiaomi / Redmi"},
+      {id:"cat_oppovivo",name:"Oppo / Vivo"},
+      {id:"cat_acc",name:"Accessories (အပိုပစ္စည်း)"}
+    ],
+    products:[],imeiUnits:[],purchases:[],sales:[]
+  };
+}
+let db=loadDB(),cart=[],selectedPosCat="",currentPickProductId=null,lastReceiptHtml="";
+function loadDB(){
+  try{
+    const r=localStorage.getItem(DB_KEY);if(!r)return defaultDB();
+    const p=JSON.parse(r),def=defaultDB();
+    return {shopInfo:p.shopInfo||def.shopInfo,categories:p.categories||def.categories,products:p.products||[],imeiUnits:p.imeiUnits||[],purchases:p.purchases||[],sales:p.sales||[]};
+  }catch(e){return defaultDB();}
+}
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function uid(p="id"){return `${p}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;}
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function fmt(n){return `${Math.round(Number(n||0)).toLocaleString("en-US")} Ks`;}
+function toast(m){const e=document.getElementById("toast");e.textContent=m;e.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>e.style.display="none",2600);}
+function toggleSidebar(o){document.getElementById("sidebar").classList.toggle("open",o);document.getElementById("sidebarOverlay").classList.toggle("open",o);}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function catName(id){return (db.categories.find(c=>c.id===id)||{}).name||"အခြား";}
+function stockQty(p){return p.trackImei?db.imeiUnits.filter(u=>u.productId===p.id&&u.status==="in_stock").length:Number(p.qty||0);}
+
+const titles={pos:"အရောင်းကောင်တာ (POS)",purchases:"ဖုန်းအဝယ်စာရင်း",inventory:"လက်ကျန် & IMEI စာရင်း",sales:"ဖုန်းအရောင်းစာရင်း",reports:"လအလိုက် အရောင်း/အမြတ်",settings:"အမျိုးအစား & Backup"};
+function switchTab(tab){
+  document.querySelectorAll(".tab-section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(`tab-${tab}`).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.getElementById("pageTitle").textContent=titles[tab]||"POS";
+  toggleSidebar(false);
+  if(tab==="pos")renderPOS();
+  if(tab==="purchases")renderPurchaseScreen();
+  if(tab==="inventory")renderInventory();
+  if(tab==="sales")renderSalesHistory();
+  if(tab==="reports")renderMonthlyReport();
+  if(tab==="settings")renderSettings();
+}
+
+/* ==================== CAMERA BARCODE SCANNER ==================== */
+let scanTarget="pos",html5QrScanner=null,nativeStream=null,nativeTimer=null,lastScanCode="",lastScanTime=0;
+function playBeep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type="sine";osc.frequency.value=1100;g.gain.value=0.12;
+    osc.connect(g);g.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+0.12);
+  }catch(e){}
+}
+async function openScannerModal(target){
+  scanTarget=target;lastScanCode="";lastScanTime=0;
+  document.getElementById("scannerTitle").textContent=target==="purchase"?"📷 အဝယ် IMEI Scan ဖတ်ရန်":target==="pos"?"📷 အရောင်း IMEI Scan ဖတ်ရန်":"📷 လက်ကျန် IMEI ရှာရန်";
+  document.getElementById("scannerContinuousWrap").style.display=target==="purchase"?"block":"none";
+  document.getElementById("scanLastAdded").textContent="";
+  document.getElementById("scannerStatus").textContent="ကင်မရာ ဖွင့်နေပါသည်...";
+  document.getElementById("scannerModal").classList.add("open");
+  await startCameraScanner();
+}
+async function startCameraScanner(){
+  await stopScanner();
+  const readerEl=document.getElementById("scannerReader"),statusEl=document.getElementById("scannerStatus");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    statusEl.innerHTML=`<span style="color:var(--danger)">⚠️ ဤ Browser/Link တွင် Live Camera ဖွင့်ခွင့် မရပါ။ (ဖုန်းတွင် file:// အစား https:// Hosting ဖြင့် ဖွင့်ရန် လိုအပ်ပါသည်)။ အောက်ပါ <b>"📸 ဓာတ်ပုံရိုက် Scan ဖတ်မည်"</b> ကို အသုံးပြုနိုင်ပါသည်။</span>`;
+    return;
+  }
+  if(typeof Html5Qrcode!=="undefined"){
+    try{
+      html5QrScanner=new Html5Qrcode("scannerReader",{experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
+      await html5QrScanner.start(
+        {facingMode:"environment"},
+        {fps:12,qrbox:{width:260,height:110},aspectRatio:1.33},
+        decoded=>handleScannedCode(decoded),
+        ()=>{}
+      );
+      statusEl.textContent="✅ ကင်မရာ အဆင်သင့်ဖြစ်ပါပြီ — ဘူးခွံပေါ်ရှိ IMEI Barcode ကို ချိန်ပါ။ (Barcode များ ကပ်နေပါက ဖတ်လိုသော ၁ ခုကိုသာ ချန်၍ ကျန်တာကို လက်ဖြင့်ကွယ်ထားပါ)";
+      return;
+    }catch(err){
+      html5QrScanner=null;
+    }
+  }
+  // Offline fallback: Native BarcodeDetector (Android Chrome)
+  if("BarcodeDetector" in window){
+    try{
+      nativeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+      readerEl.innerHTML=`<video id="nativeScanVideo" autoplay playsinline muted></video><div class="scanner-guide"><div class="scanner-guide-frame"></div></div>`;
+      const vid=document.getElementById("nativeScanVideo");
+      vid.srcObject=nativeStream;
+      const detector=new BarcodeDetector({formats:["code_128","code_39","ean_13","qr_code","itf"]});
+      statusEl.textContent="✅ Offline Camera Scanner အဆင်သင့်ဖြစ်ပါပြီ — IMEI Barcode ကို အစိမ်းရောင်ဘောင်ထဲ ချိန်ပါ။";
+      nativeTimer=setInterval(async()=>{
+        if(vid.readyState>=2){
+          try{
+            const codes=await detector.detect(vid);
+            if(codes.length&&codes[0].rawValue)handleScannedCode(codes[0].rawValue);
+          }catch(e){}
+        }
+      },300);
+      return;
+    }catch(err){}
+  }
+  statusEl.innerHTML=`<span style="color:var(--danger)">⚠️ ကင်မရာ ဖွင့်၍မရပါ (Permission ခွင့်ပြုချက် စစ်ဆေးပါ)။ အောက်ပါ <b>"📸 ဓာတ်ပုံရိုက် Scan ဖတ်မည်"</b> ဖြင့် စမ်းသပ်နိုင်ပါသည်။</span>`;
+}
+async function stopScanner(){
+  if(nativeTimer){clearInterval(nativeTimer);nativeTimer=null;}
+  if(nativeStream){nativeStream.getTracks().forEach(t=>t.stop());nativeStream=null;}
+  if(html5QrScanner){
+    try{if(html5QrScanner.isScanning)await html5QrScanner.stop();await html5QrScanner.clear();}catch(e){}
+    html5QrScanner=null;
+  }
+  document.getElementById("scannerReader").innerHTML="";
+}
+async function closeScannerModal(){await stopScanner();closeModal("scannerModal");}
+function handleScannedCode(raw){
+  const code=String(raw||"").trim();if(!code)return;
+  const now=Date.now();
+  if(code===lastScanCode&&now-lastScanTime<1600)return;
+  lastScanCode=code;lastScanTime=now;
+  playBeep();
+  if(scanTarget==="purchase"){
+    const ta=document.getElementById("purImeis"),list=parseImeis(ta.value);
+    if(list.includes(code)){
+      toast(`IMEI ${code} သည် စာရင်းထဲတွင် ရှိပြီးသားဖြစ်ပါသည်`);
+    }else{
+      ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+code;
+      updatePurTotal();
+      toast(`✅ IMEI ထည့်ပြီး: ${code}`);
+      document.getElementById("scanLastAdded").textContent=`နောက်ဆုံးထည့်ပြီး: ${code} (စုစုပေါင်း ${parseImeis(ta.value).length} လုံး)`;
+    }
+    if(!document.getElementById("scanContinuous").checked)closeScannerModal();
+  }else if(scanTarget==="pos"){
+    closeScannerModal();
+    const inp=document.getElementById("posSearch");
+    const unit=db.imeiUnits.find(u=>u.status==="in_stock"&&u.imei.toLowerCase()===code.toLowerCase());
+    if(unit){
+      addImeiUnitToCart(unit);inp.value="";renderPosProducts();
+    }else{
+      inp.value=code;renderPosProducts();
+      toast(`IMEI ${code} ကို လက်ကျန်ထဲတွင် ရှာမတွေ့ပါ`);
+    }
+  }else if(scanTarget==="inventory"){
+    closeScannerModal();
+    document.getElementById("invSearch").value=code;
+    renderInventory();
+    toast(`IMEI ${code} ဖြင့် ရှာဖွေပြီးပါပြီ`);
+  }
+}
+async function scanFromImageFile(e){
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  const statusEl=document.getElementById("scannerStatus");
+  statusEl.textContent="ဓာတ်ပုံမှ Barcode ရှာဖွေနေပါသည်...";
+  if(typeof Html5Qrcode!=="undefined"){
+    try{
+      const tmp=new Html5Qrcode("scannerFileTemp");
+      const res=await tmp.scanFile(file,false);
+      tmp.clear();
+      handleScannedCode(res);
+      return;
+    }catch(err){}
+  }
+  if("BarcodeDetector" in window){
+    try{
+      const bmp=await createImageBitmap(file),det=new BarcodeDetector({formats:["code_128","code_39","ean_13","qr_code","itf"]});
+      const codes=await det.detect(bmp);
+      if(codes.length&&codes[0].rawValue){handleScannedCode(codes[0].rawValue);return;}
+    }catch(err){}
+  }
+  statusEl.innerHTML=`<span style="color:var(--danger)">❌ ဓာတ်ပုံထဲတွင် Barcode မတွေ့ပါ (ပိုမိုကြည်လင်စွာ ထပ်မံရိုက်ကြည့်ပါ)</span>`;
+}
+
+/* ==================== 1. POS ==================== */
+function renderPOS(){
+  const pills=document.getElementById("posCategoryPills");
+  let h=`<button class="pill-btn ${selectedPosCat===""?"active":""}" onclick="selectedPosCat='';renderPOS()">အားလုံး</button>`;
+  db.categories.forEach(c=>{h+=`<button class="pill-btn ${selectedPosCat===c.id?"active":""}" onclick="selectedPosCat='${c.id}';renderPOS()">${esc(c.name)}</button>`;});
+  pills.innerHTML=h;
+  renderPosProducts();
+  renderCart();
+}
+function renderPosProducts(){
+  const q=document.getElementById("posSearch").value.trim().toLowerCase();
+  const grid=document.getElementById("posProductGrid");
+  const list=db.products.filter(p=>{
+    if(selectedPosCat&&p.categoryId!==selectedPosCat)return false;
+    if(!q)return true;
+    const matchName=(p.name+" "+(p.spec||"")).toLowerCase().includes(q);
+    const matchImei=p.trackImei&&db.imeiUnits.some(u=>u.productId===p.id&&u.status==="in_stock"&&u.imei.toLowerCase().includes(q));
+    return matchName||matchImei;
+  });
+  if(!list.length){
+    grid.innerHTML=`<div class="text-muted text-center" style="grid-column:1/-1;padding:30px 0">ပစ္စည်းမရှိသေးပါ (သို့) ရှာမတွေ့ပါ။<br><button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="switchTab('purchases')">+ အဝယ်စာရင်း ထည့်ရန်</button></div>`;
+    return;
+  }
+  grid.innerHTML=list.map(p=>{
+    const qty=stockQty(p);
+    return `<div class="product-card ${qty<=0?"out-of-stock":""}" onclick="onClickProduct('${p.id}')">
+      <div>
+        <div class="badge badge-blue" style="margin-bottom:5px">${esc(catName(p.categoryId))}</div>
+        <div class="product-name">${esc(p.name)} ${p.spec?`<span class="text-muted">(${esc(p.spec)})</span>`:""}</div>
+      </div>
+      <div>
+        <div class="product-price">${fmt(p.sellPrice)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+          <span class="badge ${qty>0?"badge-green":"badge-red"}">လက်ကျန်: ${qty}</span>
+          <span class="text-muted">${p.trackImei?"IMEI":"Qty"}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function handlePosSearchKey(e){
+  if(e.key!=="Enter")return;
+  const q=e.target.value.trim().toLowerCase();if(!q)return;
+  const unit=db.imeiUnits.find(u=>u.status==="in_stock"&&u.imei.toLowerCase()===q);
+  if(unit){e.preventDefault();addImeiUnitToCart(unit);e.target.value="";renderPosProducts();}
+}
+function onClickProduct(pid){
+  const p=db.products.find(x=>x.id===pid);if(!p)return;
+  if(stockQty(p)<=0){toast("လက်ကျန်ပစ္စည်း ကုန်နေပါပြီ");return;}
+  if(p.trackImei){
+    currentPickProductId=pid;
+    document.getElementById("imeiPickTitle").textContent=`${p.name} - IMEI ရွေးချယ်ပါ`;
+    document.getElementById("imeiPickSearch").value="";
+    renderImeiPickList();
+    document.getElementById("imeiPickModal").classList.add("open");
+  }else{
+    const ex=cart.find(c=>c.productId===pid&&!c.trackImei);
+    if(ex){
+      if(ex.qty+1>stockQty(p)){toast("လက်ကျန်ထက် ကျော်လွန်၍ မရောင်းနိုင်ပါ");return;}
+      ex.qty+=1;
+    }else{
+      cart.push({productId:p.id,productName:p.name+(p.spec?` (${p.spec})`:""),categoryId:p.categoryId,trackImei:false,imei:"",unitId:null,qty:1,costPrice:Number(p.avgCost||0),sellPrice:Number(p.sellPrice||0)});
+    }
+    renderCart();
+  }
+}
+function renderImeiPickList(){
+  const q=document.getElementById("imeiPickSearch").value.trim().toLowerCase();
+  const inCart=new Set(cart.filter(c=>c.unitId).map(c=>c.unitId));
+  const units=db.imeiUnits.filter(u=>u.productId===currentPickProductId&&u.status==="in_stock"&&!inCart.has(u.id)&&(!q||u.imei.toLowerCase().includes(q)));
+  const el=document.getElementById("imeiPickList");
+  if(!units.length){el.innerHTML=`<div class="text-muted text-center" style="padding:20px">ရွေးချယ်နိုင်သော IMEI မရှိပါ</div>`;return;}
+  el.innerHTML=units.map(u=>`<div class="imei-row" onclick="pickImeiById('${u.id}')">
+    <div><div class="font-mono" style="font-weight:700">${esc(u.imei)}</div><div class="text-muted">ဝင်ရက်: ${esc(u.purchaseDate)} | အရင်း: ${fmt(u.costPrice)}</div></div>
+    <div style="text-align:right"><strong style="color:var(--primary)">${fmt(u.sellPrice)}</strong><div class="text-muted">နှိပ်၍ရွေးပါ</div></div>
+  </div>`).join("");
+}
+function pickImeiById(uidVal){const u=db.imeiUnits.find(x=>x.id===uidVal);if(u){addImeiUnitToCart(u);closeModal("imeiPickModal");}}
+function addImeiUnitToCart(u){
+  if(cart.some(c=>c.unitId===u.id)){toast("ဤ IMEI ကို ဘောက်ချာတွင် ထည့်ပြီးသားဖြစ်ပါသည်");return;}
+  const p=db.products.find(x=>x.id===u.productId);
+  cart.push({productId:p.id,productName:p.name+(p.spec?` (${p.spec})`:""),categoryId:p.categoryId,trackImei:true,imei:u.imei,unitId:u.id,qty:1,costPrice:Number(u.costPrice||0),sellPrice:Number(u.sellPrice||p.sellPrice||0)});
+  toast(`IMEI ${u.imei} ထည့်ပြီးပါပြီ`);
+  renderCart();
+}
+function renderCart(){
+  const cEl=document.getElementById("cartItemsContainer");
+  if(!cart.length){cEl.innerHTML=`<div class="text-muted text-center" style="padding:24px 0">ပစ္စည်း မရွေးရသေးပါ</div>`;}
+  else{
+    cEl.innerHTML=cart.map((it,idx)=>`<div class="cart-item">
+      <div class="cart-item-top">
+        <div><div style="font-weight:700;font-size:13px">${esc(it.productName)}</div>${it.trackImei?`<div class="font-mono text-muted">IMEI: ${esc(it.imei)}</div>`:""}</div>
+        <button class="btn btn-outline btn-sm" onclick="cart.splice(${idx},1);renderCart()">✕</button>
+      </div>
+      <div class="cart-item-controls">
+        ${it.trackImei?`<span class="badge badge-gray">1 လုံး</span>`:`<div style="display:flex;align-items:center;gap:4px"><button class="btn btn-outline btn-sm" onclick="changeCartQty(${idx},-1)">-</button><strong style="min-width:22px;text-align:center">${it.qty}</strong><button class="btn btn-outline btn-sm" onclick="changeCartQty(${idx},1)">+</button></div>`}
+        <div style="display:flex;align-items:center;gap:5px"><span class="text-muted">ဈေး:</span><input type="number" value="${it.sellPrice}" min="0" style="width:110px;padding:4px 7px;text-align:right" onchange="cart[${idx}].sellPrice=Math.max(0,Number(this.value||0));renderCart()"></div>
+      </div>
+    </div>`).join("");
+  }
+  const sub=cart.reduce((s,i)=>s+i.sellPrice*i.qty,0),cost=cart.reduce((s,i)=>s+i.costPrice*i.qty,0);
+  const disc=Math.max(0,Number(document.getElementById("cartDiscount").value||0)),tot=Math.max(0,sub-disc);
+  document.getElementById("cartSubtotal").textContent=fmt(sub);
+  document.getElementById("cartDiscountDisplay").textContent=fmt(disc);
+  document.getElementById("cartTotal").textContent=fmt(tot);
+  document.getElementById("cartEstProfit").textContent=fmt(tot-cost);
+}
+function changeCartQty(idx,delta){
+  const it=cart[idx],p=db.products.find(x=>x.id===it.productId),nq=it.qty+delta;
+  if(nq<=0){cart.splice(idx,1);renderCart();return;}
+  if(nq>stockQty(p)){toast("လက်ကျန်ထက် ကျော်လွန်နေပါသည်");return;}
+  it.qty=nq;renderCart();
+}
+function clearCart(){cart=[];document.getElementById("cartDiscount").value=0;document.getElementById("cartNote").value="";renderCart();}
+function checkoutSale(){
+  if(!cart.length){toast("ရောင်းချမည့် ပစ္စည်း ရွေးချယ်ပါ");return;}
+  for(const it of cart){
+    if(it.trackImei){
+      const u=db.imeiUnits.find(x=>x.id===it.unitId);
+      if(!u||u.status!=="in_stock"){toast(`IMEI ${it.imei} သည် လက်ကျန်မရှိတော့ပါ`);return;}
+    }else{
+      const p=db.products.find(x=>x.id===it.productId);
+      if(!p||stockQty(p)<it.qty){toast(`${it.productName} လက်ကျန်မလုံလောက်ပါ`);return;}
+    }
+  }
+  const sub=cart.reduce((s,i)=>s+i.sellPrice*i.qty,0),totalCost=cart.reduce((s,i)=>s+i.costPrice*i.qty,0);
+  const disc=Math.max(0,Number(document.getElementById("cartDiscount").value||0)),total=Math.max(0,sub-disc);
+  const saleId=uid("sale"),dt=todayStr(),invNo=`INV-${dt.replace(/-/g,"")}-${String(db.sales.length+1).padStart(4,"0")}`;
+  const sale={
+    id:saleId,invoiceNo:invNo,date:dt,createdAt:new Date().toISOString(),
+    customerName:document.getElementById("cartCustomerName").value.trim()||"Walk-in Customer",
+    customerPhone:document.getElementById("cartCustomerPhone").value.trim(),
+    paymentMethod:document.getElementById("cartPayment").value,
+    items:cart.map(i=>({...i,lineTotal:i.sellPrice*i.qty,lineCost:i.costPrice*i.qty})),
+    subtotal:sub,discount:disc,total:total,totalCost:totalCost,profit:total-totalCost,
+    note:document.getElementById("cartNote").value.trim()
+  };
+  sale.items.forEach(i=>{
+    if(i.trackImei){const u=db.imeiUnits.find(x=>x.id===i.unitId);if(u){u.status="sold";u.saleId=saleId;}}
+    else{const p=db.products.find(x=>x.id===i.productId);if(p)p.qty=Math.max(0,Number(p.qty||0)-i.qty);}
+  });
+  db.sales.unshift(sale);saveDB();clearCart();
+  document.getElementById("cartCustomerName").value="";document.getElementById("cartCustomerPhone").value="";
+  renderPosProducts();toast("✅ အရောင်းစာရင်း သိမ်းဆည်းပြီးပါပြီ");openReceiptModal(saleId);
+}
+
+/* ==================== 2. PURCHASES ==================== */
+function renderPurchaseScreen(){
+  const sel=document.getElementById("purProductSelect"),prev=sel.value;
+  let opts=`<option value="__NEW__">+ ပစ္စည်း / Model အသစ်ထည့်မည်</option>`;
+  db.products.forEach(p=>{opts+=`<option value="${p.id}">${esc(p.name)} ${p.spec?`(${esc(p.spec)})`:""} - [${esc(catName(p.categoryId))}]</option>`;});
+  sel.innerHTML=opts;
+  if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+  document.getElementById("purNewCategory").innerHTML=db.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  if(!document.getElementById("purDate").value)document.getElementById("purDate").value=todayStr();
+  onPurProductChange();renderPurchases();
+}
+function onPurProductChange(){
+  const v=document.getElementById("purProductSelect").value,isNew=v==="__NEW__";
+  document.getElementById("newProductFields").style.display=isNew?"block":"none";
+  if(!isNew){
+    const p=db.products.find(x=>x.id===v);
+    if(p){document.getElementById("purTrackImei").value=p.trackImei?"true":"false";document.getElementById("purUnitCost").value=p.avgCost||"";document.getElementById("purUnitSell").value=p.sellPrice||"";}
+  }
+  togglePurImeiMode();
+}
+function togglePurImeiMode(){
+  const t=document.getElementById("purTrackImei").value==="true";
+  document.getElementById("purImeiGroup").style.display=t?"flex":"none";
+  document.getElementById("purQtyGroup").style.display=t?"none":"flex";
+  updatePurTotal();
+}
+function parseImeis(text){return text.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);}
+function updatePurTotal(){
+  const t=document.getElementById("purTrackImei").value==="true",cost=Number(document.getElementById("purUnitCost").value||0);
+  const qty=t?parseImeis(document.getElementById("purImeis").value).length:Math.max(1,Number(document.getElementById("purQty").value||1));
+  if(t)document.getElementById("purImeiCounter").textContent=`IMEI အရေအတွက် - ${qty} လုံး`;
+  document.getElementById("purTotalDisplay").textContent=`စုစုပေါင်း အဝယ်တန်ဖိုး: ${fmt(qty*cost)}`;
+}
+function submitPurchase(e){
+  e.preventDefault();
+  const sel=document.getElementById("purProductSelect").value,date=document.getElementById("purDate").value||todayStr();
+  const supplier=document.getElementById("purSupplier").value.trim(),unitCost=Number(document.getElementById("purUnitCost").value||0);
+  const unitSell=Number(document.getElementById("purUnitSell").value||0),note=document.getElementById("purNote").value.trim();
+  let product;
+  if(sel==="__NEW__"){
+    const name=document.getElementById("purNewName").value.trim(),spec=document.getElementById("purNewSpec").value.trim();
+    const categoryId=document.getElementById("purNewCategory").value,trackImei=document.getElementById("purTrackImei").value==="true";
+    if(!name){toast("Model အမည် ထည့်သွင်းပါ");return;}
+    product={id:uid("prod"),name,spec,categoryId,trackImei,sellPrice:unitSell,avgCost:unitCost,qty:0};
+    db.products.push(product);
+  }else{
+    product=db.products.find(x=>x.id===sel);if(!product)return;product.sellPrice=unitSell;
+  }
+  const purId=uid("pur");let qty=0,imeis=[];
+  if(product.trackImei){
+    imeis=parseImeis(document.getElementById("purImeis").value);
+    if(!imeis.length){toast("IMEI နံပါတ် အနည်းဆုံး ၁ ခု ထည့်သွင်းပါ");return;}
+    const dup=imeis.find(im=>db.imeiUnits.some(u=>u.imei.toLowerCase()===im.toLowerCase()&&u.status==="in_stock"))||imeis.find((im,i)=>imeis.indexOf(im)!==i);
+    if(dup){toast(`IMEI ${dup} သည် ထပ်နေပါသည်`);return;}
+    qty=imeis.length;
+    imeis.forEach(im=>db.imeiUnits.push({id:uid("unit"),productId:product.id,imei:im,costPrice:unitCost,sellPrice:unitSell,purchaseId:purId,purchaseDate:date,status:"in_stock",saleId:null}));
+    product.avgCost=unitCost;
+  }else{
+    qty=Math.max(1,Number(document.getElementById("purQty").value||1));
+    const curQ=Number(product.qty||0),curC=Number(product.avgCost||0);
+    product.avgCost=curQ+qty>0?Math.round(((curQ*curC)+(qty*unitCost))/(curQ+qty)):unitCost;
+    product.qty=curQ+qty;
+  }
+  db.purchases.unshift({id:purId,date,productId:product.id,productName:product.name+(product.spec?` (${product.spec})`:""),categoryId:product.categoryId,supplier,trackImei:product.trackImei,qty,unitCost,totalCost:qty*unitCost,imeis,note});
+  saveDB();
+  document.getElementById("purImeis").value="";document.getElementById("purNewName").value="";document.getElementById("purNewSpec").value="";document.getElementById("purNote").value="";
+  toast("📦 အဝယ်စာရင်း သိမ်းဆည်းပြီးပါပြီ");renderPurchaseScreen();
+}
+function renderPurchases(){
+  const m=document.getElementById("purFilterMonth").value,q=document.getElementById("purSearch").value.trim().toLowerCase();
+  const rows=db.purchases.filter(p=>(!m||p.date.startsWith(m))&&(!q||(p.productName+" "+p.supplier+" "+(p.imeis||[]).join(" ")).toLowerCase().includes(q)));
+  const tb=document.getElementById("purchaseTableBody");
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="8" class="text-center text-muted" style="padding:20px">အဝယ်စာရင်း မရှိသေးပါ</td></tr>`;return;}
+  tb.innerHTML=rows.map(p=>`<tr>
+    <td>${esc(p.date)}</td>
+    <td><strong>${esc(p.productName)}</strong><br><span class="badge badge-blue">${esc(catName(p.categoryId))}</span></td>
+    <td>${p.trackImei?`<span class="font-mono" style="font-size:11.5px">${(p.imeis||[]).map(esc).join("<br>")}</span>`:`<span class="text-muted">အရေအတွက်</span>`}</td>
+    <td>${esc(p.supplier||"-")}</td>
+    <td class="text-center"><strong>${p.qty}</strong></td>
+    <td class="text-right">${fmt(p.unitCost)}</td>
+    <td class="text-right"><strong>${fmt(p.totalCost)}</strong></td>
+    <td class="text-center"><button class="btn btn-danger btn-sm" onclick="deletePurchase('${p.id}')">ဖျက်ရန်</button></td>
+  </tr>`).join("");
+}
+function deletePurchase(purId){
+  const pur=db.purchases.find(x=>x.id===purId);if(!pur)return;
+  if(pur.trackImei){
+    if(db.imeiUnits.some(u=>u.purchaseId===purId&&u.status==="sold")){toast("ဤအဝယ်မှ ဖုန်းအချို့ ရောင်းချပြီးဖြစ်၍ ဖျက်၍မရပါ");return;}
+    if(!confirm("ဤအဝယ်စာရင်းကို ဖျက်မည်လား?"))return;
+    db.imeiUnits=db.imeiUnits.filter(u=>u.purchaseId!==purId);
+  }else{
+    const prod=db.products.find(x=>x.id===pur.productId);
+    if(prod&&Number(prod.qty||0)<pur.qty){toast("လက်ကျန်မလုံလောက်သဖြင့် ဖျက်၍မရပါ");return;}
+    if(!confirm("ဤအဝယ်စာရင်းကို ဖျက်မည်လား?"))return;
+    if(prod)prod.qty=Math.max(0,Number(prod.qty||0)-pur.qty);
+  }
+  db.purchases=db.purchases.filter(x=>x.id!==purId);
+  saveDB();toast("အဝယ်စာရင်း ဖျက်ပြီးပါပြီ");renderPurchases();
+}
+
+/* ==================== 3. INVENTORY ==================== */
+function renderInventory(){
+  const catSel=document.getElementById("invCategoryFilter"),prev=catSel.value;
+  catSel.innerHTML=`<option value="">အမျိုးအစား အားလုံး</option>`+db.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  if(prev)catSel.value=prev;
+  let phones=0,acc=0,cap=0;
+  db.products.forEach(p=>{
+    if(p.trackImei){const u=db.imeiUnits.filter(x=>x.productId===p.id&&x.status==="in_stock");phones+=u.length;cap+=u.reduce((s,x)=>s+Number(x.costPrice||0),0);}
+    else{const q=Number(p.qty||0);acc+=q;cap+=q*Number(p.avgCost||0);}
+  });
+  document.getElementById("invPhoneCount").textContent=`${phones} လုံး`;
+  document.getElementById("invAccCount").textContent=`${acc} ခု`;
+  document.getElementById("invCapitalValue").textContent=fmt(cap);
+  const cf=catSel.value,q=document.getElementById("invSearch").value.trim().toLowerCase();
+  const rows=db.products.filter(p=>(!cf||p.categoryId===cf)&&(!q||(p.name+" "+(p.spec||"")).toLowerCase().includes(q)||(p.trackImei&&db.imeiUnits.some(u=>u.productId===p.id&&u.status==="in_stock"&&u.imei.toLowerCase().includes(q)))));
+  const tb=document.getElementById("inventoryTableBody");
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="text-center text-muted" style="padding:20px">လက်ကျန်စာရင်း မရှိသေးပါ</td></tr>`;return;}
+  tb.innerHTML=rows.map(p=>{
+    const qty=stockQty(p);
+    const val=p.trackImei?db.imeiUnits.filter(u=>u.productId===p.id&&u.status==="in_stock").reduce((s,u)=>s+Number(u.costPrice||0),0):qty*Number(p.avgCost||0);
+    return `<tr>
+      <td><strong>${esc(p.name)}</strong> ${p.spec?`<span class="text-muted">(${esc(p.spec)})</span>`:""}</td>
+      <td><span class="badge badge-blue">${esc(catName(p.categoryId))}</span></td>
+      <td>${p.trackImei?"IMEI ဖုန်း":"အရေအတွက်"}</td>
+      <td class="text-center"><span class="badge ${qty>0?"badge-green":"badge-red"}">${qty}</span></td>
+      <td class="text-right">${fmt(p.sellPrice)}</td>
+      <td class="text-right"><strong>${fmt(val)}</strong></td>
+      <td class="text-center">${p.trackImei?`<button class="btn btn-outline btn-sm" onclick="openInvImeiModal('${p.id}')">IMEI ကြည့်ရန်</button>`:`<button class="btn btn-outline btn-sm" onclick="editAccPrice('${p.id}')">ဈေးပြင်ရန်</button>`}</td>
+    </tr>`;
+  }).join("");
+}
+function openInvImeiModal(pid){
+  const p=db.products.find(x=>x.id===pid);if(!p)return;
+  document.getElementById("invImeiModalTitle").textContent=`${p.name} - IMEI စာရင်း`;
+  const units=db.imeiUnits.filter(u=>u.productId===pid).sort((a,b)=>(a.status==="in_stock"?-1:1));
+  document.getElementById("invImeiModalBody").innerHTML=units.length?units.map(u=>`<tr>
+    <td class="font-mono">${esc(u.imei)}</td><td>${esc(u.purchaseDate)}</td><td class="text-right">${fmt(u.costPrice)}</td>
+    <td class="text-right">${u.status==="in_stock"?`<input type="number" value="${u.sellPrice}" style="width:110px;text-align:right;padding:4px" onchange="updateUnitSell('${u.id}',this.value)">`:fmt(u.sellPrice)}</td>
+    <td class="text-center">${u.status==="in_stock"?`<span class="badge badge-green">လက်ကျန်</span>`:`<span class="badge badge-gray">ရောင်းပြီး</span>`}</td>
+  </tr>`).join(""):`<tr><td colspan="5" class="text-center text-muted">IMEI မရှိပါ</td></tr>`;
+  document.getElementById("invImeiModal").classList.add("open");
+}
+function updateUnitSell(uidVal,val){const u=db.imeiUnits.find(x=>x.id===uidVal);if(u){u.sellPrice=Math.max(0,Number(val||0));saveDB();toast("ရောင်းဈေး ပြင်ဆင်ပြီး");}}
+function editAccPrice(pid){
+  const p=db.products.find(x=>x.id===pid);if(!p)return;
+  const nv=prompt(`${p.name} ၏ ရောင်းဈေးအသစ် ထည့်ပါ (Ks):`,p.sellPrice);
+  if(nv!==null&&!isNaN(Number(nv))){p.sellPrice=Math.max(0,Number(nv));saveDB();renderInventory();toast("ရောင်းဈေး ပြင်ဆင်ပြီး");}
+}
+
+/* ==================== 4. SALES HISTORY ==================== */
+function renderSalesHistory(){
+  const m=document.getElementById("salesFilterMonth").value,q=document.getElementById("salesSearch").value.trim().toLowerCase();
+  const rows=db.sales.filter(s=>(!m||s.date.startsWith(m))&&(!q||(s.invoiceNo+" "+s.customerName+" "+s.customerPhone+" "+s.items.map(i=>i.productName+" "+i.imei).join(" ")).toLowerCase().includes(q)));
+  const tb=document.getElementById("salesTableBody");
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="text-center text-muted" style="padding:20px">အရောင်းစာရင်း မရှိသေးပါ</td></tr>`;return;}
+  tb.innerHTML=rows.map(s=>`<tr>
+    <td><strong>${esc(s.invoiceNo)}</strong><br><span class="text-muted">${esc(s.date)}</span></td>
+    <td>${esc(s.customerName)}<br><span class="badge badge-gray">${esc(s.paymentMethod)}</span></td>
+    <td>${s.items.map(i=>`<div>${esc(i.productName)} x${i.qty} ${i.imei?`<span class="font-mono text-muted">(${esc(i.imei)})</span>`:""}</div>`).join("")}</td>
+    <td class="text-right"><strong>${fmt(s.total)}</strong>${s.discount>0?`<br><span class="text-muted">လျှော့: ${fmt(s.discount)}</span>`:""}</td>
+    <td class="text-right" style="color:var(--success);font-weight:700">${fmt(s.profit)}</td>
+    <td class="text-center"><button class="btn btn-outline btn-sm" onclick="openReceiptModal('${s.id}')">ဘောက်ချာ</button> <button class="btn btn-danger btn-sm" onclick="voidSale('${s.id}')">Void</button></td>
+  </tr>`).join("");
+}
+function voidSale(sid){
+  if(!confirm("ဤအရောင်းဘောက်ချာကို ပယ်ဖျက်ပြီး Stock ပြန်သွင်းမည်လား?"))return;
+  const s=db.sales.find(x=>x.id===sid);if(!s)return;
+  s.items.forEach(i=>{
+    if(i.trackImei){const u=db.imeiUnits.find(x=>x.id===i.unitId);if(u){u.status="in_stock";u.saleId=null;}}
+    else{const p=db.products.find(x=>x.id===i.productId);if(p)p.qty=Number(p.qty||0)+i.qty;}
+  });
+  db.sales=db.sales.filter(x=>x.id!==sid);saveDB();toast("ဘောက်ချာ ပယ်ဖျက်ပြီး Stock ပြန်သွင်းပြီးပါပြီ");renderSalesHistory();
+}
+
+/* ==================== RECEIPT ==================== */
+function openReceiptModal(sid){
+  const s=db.sales.find(x=>x.id===sid);if(!s)return;const info=db.shopInfo;
+  lastReceiptHtml=`<div style="font-family:inherit;max-width:380px;margin:0 auto">
+    <div style="text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:10px;margin-bottom:10px">
+      <h2 style="font-size:18px;margin-bottom:3px">${esc(info.name)}</h2>
+      <div style="font-size:12px;color:#475569">${esc(info.address)} | ${esc(info.phone)}</div>
+    </div>
+    <div style="font-size:12.5px;margin-bottom:10px">
+      <div><strong>No:</strong> ${esc(s.invoiceNo)} | <strong>Date:</strong> ${esc(s.date)}</div>
+      <div><strong>Customer:</strong> ${esc(s.customerName)} ${s.customerPhone?`(${esc(s.customerPhone)})`:""}</div>
+      <div><strong>Payment:</strong> ${esc(s.paymentMethod)}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;min-width:100%;font-size:12.5px;margin-bottom:10px">
+      <thead><tr style="border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1"><th style="padding:5px 0">ပစ္စည်း</th><th class="text-center">Qty</th><th class="text-right">သင့်ငွေ</th></tr></thead>
+      <tbody>${s.items.map(i=>`<tr style="border-bottom:1px dashed #e2e8f0"><td style="padding:5px 0"><strong>${esc(i.productName)}</strong>${i.imei?`<br><span style="font-size:11px;font-family:monospace">IMEI: ${esc(i.imei)}</span>`:""}</td><td class="text-center">${i.qty}</td><td class="text-right">${fmt(i.lineTotal)}</td></tr>`).join("")}</tbody>
+    </table>
+    <div style="font-size:13px">
+      <div style="display:flex;justify-content:space-between"><span>စုစုပေါင်း</span><span>${fmt(s.subtotal)}</span></div>
+      ${s.discount>0?`<div style="display:flex;justify-content:space-between"><span>လျှော့ဈေး</span><span>-${fmt(s.discount)}</span></div>`:""}
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;border-top:1px solid #94a3b8;padding-top:6px;margin-top:6px"><span>ကျသင့်ငွေ</span><span>${fmt(s.total)}</span></div>
+    </div>
+    ${s.note?`<div style="font-size:12px;margin-top:8px;color:#334155">မှတ်ချက်: ${esc(s.note)}</div>`:""}
+    <div style="text-align:center;font-size:12px;color:#475569;border-top:1px dashed #94a3b8;padding-top:8px;margin-top:12px">${esc(info.receiptFooter)}</div>
+  </div>`;
+  document.getElementById("receiptPreviewBody").innerHTML=lastReceiptHtml;
+  document.getElementById("receiptModal").classList.add("open");
+}
+function printCurrentReceipt(){document.getElementById("printArea").innerHTML=lastReceiptHtml;window.print();}
+
+/* ==================== 5. MONTHLY REPORTS ==================== */
+function renderMonthlyReport(){
+  const m=document.getElementById("reportMonth").value||monthStr();document.getElementById("reportMonth").value=m;
+  const sales=db.sales.filter(s=>s.date.startsWith(m)),purs=db.purchases.filter(p=>p.date.startsWith(m));
+  const rev=sales.reduce((a,s)=>a+s.total,0),prof=sales.reduce((a,s)=>a+s.profit,0),purTot=purs.reduce((a,p)=>a+p.totalCost,0),purQ=purs.reduce((a,p)=>a+p.qty,0);
+  let phoneSold=0,accSold=0;const catMap={};
+  sales.forEach(s=>{
+    const ratio=s.subtotal>0?s.total/s.subtotal:1;
+    s.items.forEach(i=>{
+      if(i.trackImei)phoneSold+=i.qty;else accSold+=i.qty;
+      const cId=i.categoryId||"other";if(!catMap[cId])catMap[cId]={qty:0,rev:0,cost:0};
+      catMap[cId].qty+=i.qty;catMap[cId].rev+=i.lineTotal*ratio;catMap[cId].cost+=i.lineCost;
+    });
+  });
+  document.getElementById("repRevenue").textContent=fmt(rev);
+  document.getElementById("repBillCount").textContent=`ဘောက်ချာ ${sales.length} စောင်`;
+  document.getElementById("repProfit").textContent=fmt(prof);
+  document.getElementById("repMargin").textContent=`Profit Margin: ${rev>0?((prof/rev)*100).toFixed(1):0}%`;
+  document.getElementById("repPurchases").textContent=fmt(purTot);
+  document.getElementById("repPurchaseQty").textContent=`ဝယ်ယူမှု ${purQ} ခု`;
+  document.getElementById("repSoldUnits").textContent=phoneSold+accSold;
+  document.getElementById("repSoldDetail").textContent=`ဖုန်း ${phoneSold} လုံး | အပိုပစ္စည်း ${accSold} ခု`;
+  const [yy,mm]=m.split("-").map(Number),days=new Date(yy,mm,0).getDate(),daily=Array(days).fill(0);
+  sales.forEach(s=>{const d=Number(s.date.slice(8,10));if(d>=1&&d<=days)daily[d-1]+=s.total;});
+  const maxD=Math.max(1,...daily);
+  document.getElementById("dailySalesChart").innerHTML=daily.map((v,idx)=>`<div class="chart-col" title="${m}-${String(idx+1).padStart(2,"0")}: ${fmt(v)}"><div class="chart-bar" style="height:${Math.round((v/maxD)*130)}px"></div><div class="chart-label">${idx+1}</div></div>`).join("");
+  const cb=document.getElementById("repCategoryBody"),keys=Object.keys(catMap);
+  cb.innerHTML=keys.length?keys.map(k=>{const c=catMap[k];return `<tr><td><strong>${esc(catName(k))}</strong></td><td class="text-center">${c.qty}</td><td class="text-right">${fmt(c.rev)}</td><td class="text-right">${fmt(c.cost)}</td><td class="text-right" style="color:var(--success);font-weight:700">${fmt(c.rev-c.cost)}</td></tr>`;}).join(""):`<tr><td colspan="5" class="text-center text-muted" style="padding:18px">ဤလအတွက် အရောင်းစာရင်း မရှိသေးပါ</td></tr>`;
+}
+function exportMonthlyCsv(){
+  const m=document.getElementById("reportMonth").value||monthStr(),sales=db.sales.filter(s=>s.date.startsWith(m));
+  if(!sales.length){toast("ထုတ်ယူရန် အရောင်းစာရင်း မရှိပါ");return;}
+  const lines=[["InvoiceNo","Date","Customer","Payment","Items","Total","Cost","Profit"]];
+  sales.forEach(s=>lines.push([s.invoiceNo,s.date,s.customerName,s.paymentMethod,s.items.map(i=>`${i.productName}(${i.imei||i.qty})`).join(" | "),s.total,s.totalCost,s.profit].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")));
+  const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`sales-report-${m}.csv`;a.click();
+}
+
+/* ==================== 6. SETTINGS & BACKUP ==================== */
+function renderSettings(){
+  document.getElementById("categoryTableBody").innerHTML=db.categories.map(c=>`<tr><td>${esc(c.name)}</td><td class="text-right"><button class="btn btn-danger btn-sm" onclick="deleteCategory('${c.id}')">ဖျက်</button></td></tr>`).join("");
+  document.getElementById("setShopName").value=db.shopInfo.name||"";
+  document.getElementById("setShopPhone").value=db.shopInfo.phone||"";
+  document.getElementById("setShopAddress").value=db.shopInfo.address||"";
+  document.getElementById("setShopFooter").value=db.shopInfo.receiptFooter||"";
+}
+function addCategory(){
+  const inp=document.getElementById("newCatName"),name=inp.value.trim();
+  if(!name){toast("အမျိုးအစား အမည် ထည့်ပါ");return;}
+  db.categories.push({id:uid("cat"),name});saveDB();inp.value="";renderSettings();toast("အမျိုးအစား ထည့်ပြီးပါပြီ");
+}
+function deleteCategory(cid){
+  if(db.products.some(p=>p.categoryId===cid)){toast("ဤအမျိုးအစားအောက်တွင် ပစ္စည်းများ ရှိနေသဖြင့် ဖျက်၍မရပါ");return;}
+  db.categories=db.categories.filter(c=>c.id!==cid);saveDB();renderSettings();toast("ဖျက်ပြီးပါပြီ");
+}
+function saveShopInfo(){
+  db.shopInfo={name:document.getElementById("setShopName").value.trim()||"My Mobile Store",phone:document.getElementById("setShopPhone").value.trim(),address:document.getElementById("setShopAddress").value.trim(),receiptFooter:document.getElementById("setShopFooter").value.trim()};
+  saveDB();document.getElementById("sidebarShopName").textContent=db.shopInfo.name;toast("ဆိုင်အချက်အလက် သိမ်းပြီးပါပြီ");
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`phone-pos-backup-${todayStr()}.json`;a.click();toast("Backup ဖိုင် ထုတ်ပြီးပါပြီ");
+}
+function importBackup(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(!p.products||!p.sales)throw new Error("Invalid");db=p;saveDB();location.reload();}catch(err){toast("Backup ဖိုင် မှားယွင်းနေပါသည်");}};
+  r.readAsText(f);
+}
+function loadSampleData(){
+  if(!confirm("နမူနာဒေတာများ ထည့်သွင်းစမ်းသပ်မည်လား?"))return;
+  const d=todayStr(),def=defaultDB();
+  const p1={id:"p_1",name:"iPhone 15 Pro Max",spec:"256GB Natural",categoryId:"cat_apple",trackImei:true,sellPrice:4350000,avgCost:4100000,qty:0};
+  const p2={id:"p_2",name:"Samsung Galaxy S24 Ultra",spec:"512GB Titanium",categoryId:"cat_samsung",trackImei:true,sellPrice:3950000,avgCost:3700000,qty:0};
+  const p3={id:"p_3",name:"20W USB-C Fast Charger",spec:"Original",categoryId:"cat_acc",trackImei:false,sellPrice:45000,avgCost:30000,qty:12};
+  def.products=[p1,p2,p3];
+  def.imeiUnits=[
+    {id:"u_1",productId:"p_1",imei:"354829104829101",costPrice:4100000,sellPrice:4350000,purchaseId:"pur_1",purchaseDate:d,status:"in_stock",saleId:null},
+    {id:"u_2",productId:"p_1",imei:"354829104829102",costPrice:4100000,sellPrice:4350000,purchaseId:"pur_1",purchaseDate:d,status:"sold",saleId:"s_1"},
+    {id:"u_3",productId:"p_2",imei:"359012849102345",costPrice:3700000,sellPrice:3950000,purchaseId:"pur_2",purchaseDate:d,status:"in_stock",saleId:null}
+  ];
+  def.purchases=[
+    {id:"pur_1",date:d,productId:"p_1",productName:"iPhone 15 Pro Max (256GB Natural)",categoryId:"cat_apple",supplier:"Apple Distributor",trackImei:true,qty:2,unitCost:4100000,totalCost:8200000,imeis:["354829104829101","354829104829102"],note:""},
+    {id:"pur_2",date:d,productId:"p_2",productName:"Samsung Galaxy S24 Ultra (512GB Titanium)",categoryId:"cat_samsung",supplier:"Samsung Myanmar",trackImei:true,qty:1,unitCost:3700000,totalCost:3700000,imeis:["359012849102345"],note:""},
+    {id:"pur_3",date:d,productId:"p_3",productName:"20W USB-C Fast Charger (Original)",categoryId:"cat_acc",supplier:"Accessory Wholesale",trackImei:false,qty:15,unitCost:30000,totalCost:450000,imeis:[],note:""}
+  ];
+  def.sales=[
+    {id:"s_1",invoiceNo:"INV-SAMPLE-0001",date:d,createdAt:new Date().toISOString(),customerName:"Kyaw Kyaw",customerPhone:"09-777888999",paymentMethod:"KBZPay",
+      items:[
+        {productId:"p_1",productName:"iPhone 15 Pro Max (256GB Natural)",categoryId:"cat_apple",trackImei:true,imei:"354829104829102",unitId:"u_2",qty:1,costPrice:4100000,sellPrice:4350000,lineTotal:4350000,lineCost:4100000},
+        {productId:"p_3",productName:"20W USB-C Fast Charger (Original)",categoryId:"cat_acc",trackImei:false,imei:"",unitId:null,qty:3,costPrice:30000,sellPrice:45000,lineTotal:135000,lineCost:90000}
+      ],
+      subtotal:4485000,discount:35000,total:4450000,totalCost:4190000,profit:260000,note:"1 Year Warranty"
+    }
+  ];
+  db=def;saveDB();location.reload();
+}
+function resetAllData(){
+  if(!confirm("⚠️ သတိပေးချက်: စာရင်းအားလုံး အပြီးတိုင် ပျက်သွားပါမည်။ သေချာပါသလား?"))return;
+  db=defaultDB();saveDB();location.reload();
+}
+
+(function init(){
+  document.getElementById("sidebarShopName").textContent=db.shopInfo.name||"My Mobile Store";
+  document.getElementById("purDate").value=todayStr();
+  document.getElementById("purFilterMonth").value=monthStr();
+  document.getElementById("salesFilterMonth").value=monthStr();
+  document.getElementById("reportMonth").value=monthStr();
+  renderPOS();
+})();
+</script>
+</body>
+</html>
